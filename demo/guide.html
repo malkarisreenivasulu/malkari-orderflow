@@ -1,0 +1,373 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Malkari Orderflow — Developer guide</title>
+    <link rel="icon" href="mark.svg" />
+    <link rel="stylesheet" href="style.css?v=0.1.0" />
+    <style>
+      .guide {
+        max-width: 1040px;
+        margin: auto;
+        padding: 45px 28px;
+      }
+      .guide header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 20px;
+        margin-bottom: 65px;
+      }
+      .guide .brand {
+        gap: 12px;
+      }
+      .guide h1 {
+        font-size: 50px;
+        max-width: 700px;
+        line-height: 1.15;
+        margin: 20px 0;
+      }
+      .guide .intro {
+        max-width: 740px;
+        font-size: 17px;
+        line-height: 1.8;
+        color: var(--muted);
+      }
+      .guide .links {
+        display: flex;
+        gap: 22px;
+        flex-wrap: wrap;
+        margin: 25px 0;
+        font-size: 14px;
+      }
+      .guide .hero {
+        width: 100%;
+        border: 1px solid var(--line);
+        border-radius: 9px;
+        margin: 25px 0;
+      }
+      .guide section {
+        border-top: 1px solid var(--line);
+        padding-top: 30px;
+        margin-top: 45px;
+        scroll-margin-top: 25px;
+      }
+      .guide h2 {
+        font-size: 27px;
+        margin-bottom: 20px;
+        letter-spacing: -0.8px;
+      }
+      .guide h3 {
+        font-size: 17px;
+        margin: 25px 0 10px;
+      }
+      .guide p,
+      .guide li {
+        font-size: 15px;
+        line-height: 1.85;
+        color: var(--muted);
+      }
+      .guide p {
+        margin-bottom: 15px;
+      }
+      .guide li {
+        margin-bottom: 10px;
+      }
+      .guide pre {
+        padding: 22px;
+        background: #151f2e;
+        border: 1px solid var(--line);
+        border-radius: 7px;
+        overflow: auto;
+        line-height: 1.8;
+        margin: 20px 0;
+      }
+      .guide code {
+        font:
+          13px/1.8 ui-monospace,
+          monospace;
+        color: #c4c7ff;
+      }
+      .guide .callout {
+        background: #a3a5ff0b;
+        border-left: 3px solid var(--accent);
+        padding: 20px;
+        margin: 25px 0;
+      }
+      .guide .callout p {
+        margin: 0;
+      }
+      .guide footer {
+        margin-top: 40px;
+      }
+      @media (max-width: 640px) {
+        .guide {
+          padding: 28px 18px;
+        }
+        .guide h1 {
+          font-size: 38px !important;
+        }
+        .guide h2 {
+          font-size: 25px;
+        }
+        .guide header {
+          margin-bottom: 40px;
+        }
+        .guide .brand strong {
+          display: none;
+        }
+        .guide .intro {
+          font-size: 15px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="guide">
+      <header>
+        <a href="index.html" class="brand"
+          ><img src="mark.svg" width="37" height="37" alt="" />malkari<strong
+            >ORDERFLOW</strong
+          ></a
+        ><a href="https://github.com/malkarisreenivasulu/malkari-orderflow"
+          >GitHub</a
+        >
+      </header>
+      <span class="eyebrow">THE OPEN-SOURCE ORDER-FLOW TOOLKIT</span>
+      <h1>From recorded events<br />to an inspectable auction.</h1>
+      <p class="intro">
+        Embed footprints, liquidity and cumulative delta in your application. Or
+        use the research lab to inspect each chart flag against its underlying
+        recorded quantities.
+      </p>
+      <div class="links">
+        <a href="index.html">Open the lab</a><a href="#start">Run locally</a
+        ><a href="#footprint">Read the chart</a
+        ><a href="#embed">Embed the SDK</a
+        ><a href="#feeds">Connect your feed</a>
+      </div>
+      <img
+        class="hero"
+        src="shots/footprint.png"
+        alt="Actual footprint workspace using synthetic order-flow events"
+      />
+      <div class="callout">
+        <p>
+          All public examples are synthetic. No exchange connection, broker
+          credential, trade execution or predictive trading model is bundled.
+        </p>
+      </div>
+      <section id="start">
+        <h2>Run locally</h2>
+        <p>Development uses Node 22/24 and Python 3.</p>
+        <pre><code>git clone https://github.com/malkarisreenivasulu/malkari-orderflow.git
+cd malkari-orderflow
+npm ci
+npm run site
+npm run serve</code></pre>
+        <p>
+          Open <a href="http://localhost:4173">http://localhost:4173</a>. Stop
+          with Ctrl+C.
+        </p>
+        <p>
+          For a prebuilt workspace, download the
+          <a
+            href="https://github.com/malkarisreenivasulu/malkari-orderflow/releases"
+            >release ZIP</a
+          >, extract it, enter its <code>malkari-orderflow</code> folder and run
+          <code>python3 -m http.server 4173</code>. No build step is needed.
+        </p>
+      </section>
+      <section id="footprint">
+        <h2>Inspect a footprint</h2>
+        <ol>
+          <li>
+            Choose Initiative buying to inspect a synthetic one-sided auction,
+            or Two-sided auction for a more balanced recording.
+          </li>
+          <li>
+            Each price cell shows supplied sell-aggressor quantity on the left
+            and buy-aggressor quantity on the right. Gold outlines mark per-bar
+            POC. Colored edge markers mark consecutive stacked imbalances. Grey
+            underlines indicate unknown volume.
+          </li>
+          <li>
+            Change price grouping and bar interval. Grouping aggregates volume
+            into nearest-tick bins; it changes the comparisons rather than
+            merely enlarging the text.
+          </li>
+          <li>
+            Select a bar in inspect mode or choose a timestamp in Bar
+            microscope. The table exposes exact sell, buy, unknown, delta and
+            structure values.
+          </li>
+          <li>
+            Use the ratio/minimum quantity/stack count controls to examine
+            sensitivity. These are descriptive thresholds, not calibrated
+            predictions.
+          </li>
+        </ol>
+        <p>
+          When cells cannot fit numbers, the chart switches to a density view.
+          Wheel or two-finger pinch to zoom in; drag in inspect mode to pan. CVD
+          candles below the main plot track the actual known-aggressor delta
+          path within each bar.
+        </p>
+      </section>
+      <section>
+        <h2>Heatmap, depth and profile</h2>
+        <p>
+          Heatmap colors represent sampled displayed bid/ask snapshot
+          quantities. Trade bubbles are threshold-filtered prints from the
+          latest 100 observed events in the tape. The library does not
+          reconstruct hidden orders or queue priority.
+        </p>
+        <p>
+          The ladder uses current valid displayed depth. Known gaps invalidate
+          depth until the next full snapshot; stale snapshots are unavailable
+          after 2 seconds by default. The interrupted recording demonstrates
+          this behavior.
+        </p>
+        <p>
+          Range profile includes buy/sell/unknown volume and deterministic
+          POC/VAH/VAL. Its range can exceed the visible chart viewport: choose
+          Observed recording, Last 60 seconds or Last 180 seconds to set
+          analytics scope. CVD and VWAP reset with that scope.
+        </p>
+        <p>
+          Value area starts at the highest-volume price and expands toward the
+          larger adjacent observed-volume bin until the requested fraction is
+          covered. Ties go downward, and POC ties choose the lower price.
+          Different platform algorithms can produce different boundaries.
+        </p>
+      </section>
+      <section>
+        <h2>Draw, replay and export</h2>
+        <p>
+          The drawing toolbar provides inspect/pan, horizontal price levels,
+          two-point trend lines, undo, clear, fit and PNG capture. Drawing lines
+          never creates an order.
+        </p>
+        <p>
+          Play/pause, timestamp stepping, the scrubber and four virtual speeds
+          control one shared clock. Space toggles playback; left/right keys step
+          while inputs keep their normal behavior.
+        </p>
+        <p>
+          Export workspace explicitly downloads the full retained recording,
+          current cursor, analytics/chart settings and drawings. The import
+          dialog accepts both recordings and workspace exports. Reloading
+          discards memory state; there is no automatic persistence or upload.
+          Exports can contain events beyond the cursor and should be reviewed
+          before sharing.
+        </p>
+      </section>
+      <section id="embed">
+        <h2>Embed the SDK</h2>
+        <pre><code>npm install https://github.com/malkarisreenivasulu/malkari-orderflow/releases/download/v0.1.0/malkari-orderflow-0.1.0.tgz</code></pre>
+        <p>GitHub release distribution, not published to the npm registry.</p>
+        <pre><code>import { OrderflowStore, createOrderflowChart, parseRecording }
+  from 'malkari-orderflow';
+
+const recording = parseRecording(yourJSON);
+const store = new OrderflowStore(recording.tickSize, 100_000);
+store.setData(recording.events);
+
+const chart = createOrderflowChart(
+  document.querySelector('#chart'), store,
+  { mode: 'footprint', barCount: 14, profile: false }
+);
+chart.setFrame(store.snapshot({
+  priceStep: recording.tickSize * 10,
+  intervalMs: 10_000,
+  imbalanceRatio: 3,
+  minImbalanceVolume: 100,
+  stackedLevels: 3
+}));
+
+// Component cleanup:
+// chart.destroy();</code></pre>
+        <p>
+          Set an explicit host height, such as <code>height: 500px</code>.
+          ESM/CommonJS/browser bundles and TypeScript declarations are included,
+          with no runtime dependencies. Chart requests are coalesced with
+          requestAnimationFrame; the host chooses when to calculate and pass a
+          new frame.
+        </p>
+      </section>
+      <section id="feeds">
+        <h2>Connect normalized market events</h2>
+        <pre><code>store.append([
+  { id: 'T1', ts: 1796010300100, type: 'trade',
+    price: 100.05, size: 20, side: 'buy' }
+]);
+chart.setFrame(store.snapshot({
+  priceStep: store.tickSize * 10,
+  until: yourCurrentDataClock
+}));</code></pre>
+        <p>
+          Events must be ordered. Append batches validate before mutation. Emit
+          complete best-first book snapshots and explicit gap markers;
+          reconstruct native deltas upstream. Supply buy/sell aggressor side
+          only when known. Ordinary last-price quotes cannot create true
+          executed bid/ask volume.
+        </p>
+        <p>
+          The retained store caps event count and reports evictions. Analytics
+          cover the retained range, not an invented complete exchange session.
+          Pass a current data clock to detect silence; the default last-event
+          timestamp alone cannot tell whether a connection has stopped.
+        </p>
+        <p>
+          The included Stream simulator uses this append API with clearly
+          synthetic generated data. Native Jainam/XTS/Kite/exchange connectors
+          are not included. Keep feed credentials out of browser code and honor
+          data-provider licensing.
+        </p>
+        <div class="links">
+          <a href="samples/rotation.json" download>Two-sided template</a
+          ><a href="samples/initiative.json" download>Initiative template</a
+          ><a href="samples/gap.json" download>Gap template</a>
+        </div>
+      </section>
+      <section>
+        <h2>Contracts and verification</h2>
+        <div class="links">
+          <a
+            href="https://github.com/malkarisreenivasulu/malkari-orderflow/blob/main/docs/API.md"
+            >API</a
+          ><a
+            href="https://github.com/malkarisreenivasulu/malkari-orderflow/blob/main/docs/FORMAT.md"
+            >Data format</a
+          ><a
+            href="https://github.com/malkarisreenivasulu/malkari-orderflow/blob/main/docs/METHODOLOGY.md"
+            >Methodology</a
+          ><a
+            href="https://github.com/malkarisreenivasulu/malkari-orderflow/blob/main/docs/FEEDS.md"
+            >Feed adapters</a
+          ><a
+            href="https://github.com/malkarisreenivasulu/malkari-orderflow/blob/main/docs/TESTING.md"
+            >Testing</a
+          >
+        </div>
+        <p>
+          Tests cover hand-computed volumes/delta, CVD extrema, value-area
+          rules, unknown handling, atomic ingestion, retained buffer, gaps,
+          workspace validation, packed SDK consumers and browser workflows. CI
+          checks Linux/macOS/Windows plus Chromium/WebKit with mobile emulation.
+        </p>
+        <p>
+          MIT licenses the code, not market data. This research preview does not
+          establish market intent, predict returns or guarantee performance
+          superiority. Use synthetic or redistribution-permitted examples in
+          public contributions.
+        </p>
+      </section>
+      <footer>
+        <span>MIT © 2026 Sreenivasulu Malkari</span
+        ><a href="index.html">Open order-flow lab</a>
+      </footer>
+    </main>
+  </body>
+</html>

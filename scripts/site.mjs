@@ -1,0 +1,10 @@
+import { cpSync, mkdirSync, rmSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+execFileSync(process.execPath, ["scripts/build.mjs"], { stdio: "inherit" });
+rmSync("site-dist", { recursive: true, force: true });
+mkdirSync("site-dist");
+cpSync("demo", "site-dist", { recursive: true });
+cpSync("dist", "site-dist/lib", { recursive: true });
+cpSync("docs", "site-dist/docs", { recursive: true });
+execFileSync(process.execPath, ["scripts/fixtures.mjs"], { stdio: "inherit" });
+cpSync("examples", "site-dist/samples", { recursive: true });

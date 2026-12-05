@@ -1,0 +1,16 @@
+node_modules/
+dist/
+site-dist/
+test-results/
+*.tgz
+*.zip
+*.log
+.env
+.env.*
+*.pem
+*.key
+credentials*.json
+.DS_Store
+
+__pycache__/
+*.pyc

@@ -1,0 +1,55 @@
+{
+  "name": "malkari-orderflow",
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Embeddable order-flow charts: footprints, liquidity heatmaps, profiles, cumulative delta and streaming data",
+  "license": "MIT",
+  "author": "Sreenivasulu Malkari",
+  "main": "dist/malkari-orderflow.cjs",
+  "module": "dist/malkari-orderflow.js",
+  "types": "dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/malkari-orderflow.js"
+      },
+      "require": {
+        "types": "./dist/index.d.cts",
+        "default": "./dist/malkari-orderflow.cjs"
+      }
+    }
+  },
+  "files": [
+    "dist",
+    "docs",
+    "README.md",
+    "LICENSE",
+    "SECURITY.md"
+  ],
+  "sideEffects": false,
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/malkarisreenivasulu/malkari-orderflow.git"
+  },
+  "homepage": "https://malkarisreenivasulu.github.io/malkari-orderflow/",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "site": "node scripts/site.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "node scripts/test.mjs",
+    "test:browser": "node scripts/browser.mjs",
+    "test:package": "node scripts/package-smoke.mjs",
+    "scan": "node scripts/scan.mjs",
+    "prepack": "npm run build",
+    "serve": "python3 -m http.server 4173 --directory site-dist",
+    "bench": "tsx scripts/bench.ts"
+  },
+  "devDependencies": {
+    "typescript": "5.9.3",
+    "tsx": "4.23.15",
+    "esbuild": "0.28.2",
+    "playwright": "1.58.2",
+    "prettier": "3.8.1"
+  }
+}
