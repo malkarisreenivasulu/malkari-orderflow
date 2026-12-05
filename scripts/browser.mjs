@@ -189,6 +189,49 @@ try {
     );
     await p.screenshot({ path: "demo/shots/gap.png" });
   }
+  // Sparse time series must not invent a bar when hovering through a gap.
+  await p.evaluate(() => {
+    const host = document.createElement("div");
+    host.id = "sdk-probe";
+    host.style.cssText =
+      "position:fixed;left:80px;top:100px;width:500px;height:300px;z-index:99";
+    document.body.appendChild(host);
+    const s = new MalkariOrderflow.OrderflowStore(0.5);
+    const t = 1796010300000;
+    s.setData([
+      { id: "a", ts: t + 100, type: "trade", price: 100, size: 1, side: "buy" },
+      {
+        id: "b",
+        ts: t + 60000,
+        type: "trade",
+        price: 101,
+        size: 1,
+        side: "sell",
+      },
+    ]);
+    const c = MalkariOrderflow.createOrderflowChart(host, s, {
+      profile: false,
+      barCount: 4,
+    });
+    window.probeChart = c;
+    window.probeLabels = [];
+    const ctx = c.canvas.getContext("2d"),
+      original = ctx.fillText.bind(ctx);
+    ctx.fillText = (...args) => {
+      window.probeLabels.push(args[0]);
+      return original(...args);
+    };
+    c.setFrame(s.snapshot());
+  });
+  await p.mouse.move(290, 180);
+  await p.waitForFunction(() =>
+    window.probeLabels.some((t) => t.includes("No recorded bar")),
+  );
+  await p.evaluate(() => {
+    probeChart.destroy();
+    probeChart.destroy();
+    document.querySelector("#sdk-probe").remove();
+  });
   const guide = await p.goto(host.base + "guide.html");
   assert.equal(guide.status(), 200);
   assert.ok(await p.locator("h1").count());

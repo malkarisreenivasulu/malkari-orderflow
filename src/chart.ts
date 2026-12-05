@@ -318,7 +318,7 @@ export class OrderflowChart {
       cvdTop = h - 100,
       bottom = cvdTop - 25,
       plotW = w - left - right,
-      slot = plotW / bars.length;
+      slot = (plotW * f.options.intervalMs) / (to - from);
     let low = Math.min(...bars.map((b) => b.low)),
       high = Math.max(...bars.map((b) => b.high));
     low -= Math.max(step * 2, (high - low) * 0.1);
@@ -646,15 +646,13 @@ export class OrderflowChart {
         c.fillRect(left + 5, top + 4, Math.min(310, plotW - 10), 25);
         c.fillStyle = p.label;
         c.font = "11px ui-monospace,monospace";
-        const bar =
-          bars[
-            Math.max(
-              0,
-              Math.min(bars.length - 1, Math.floor((xx - left) / slot)),
-            )
-          ];
+        const hoverTime = invX(xx);
+        const bar = bars.find(
+          (b) =>
+            hoverTime >= b.time && hoverTime < b.time + f.options.intervalMs,
+        );
         c.fillText(
-          `${new Date(bar.time).toISOString().slice(11, 19)}Z  ${invY(yy).toFixed(2)}  Δ ${compact(bar.delta)}`,
+          `${new Date(hoverTime).toISOString().slice(11, 19)}Z  ${invY(yy).toFixed(2)}  ${bar ? "Δ " + compact(bar.delta) : "No recorded bar"}`,
           left + 13,
           top + 21,
         );
