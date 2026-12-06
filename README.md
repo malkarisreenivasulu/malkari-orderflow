@@ -8,7 +8,7 @@
 An embeddable order-flow charting SDK and local-first research workspace.<br>
 Bid/ask footprints · Liquidity heatmap · Volume profile · CVD · Diagonal imbalances · Streaming events
 
-[**Open the lab**](https://malkarisreenivasulu.github.io/malkari-orderflow/) · [**Developer guide**](https://malkarisreenivasulu.github.io/malkari-orderflow/guide.html) · [**Download**](https://github.com/malkarisreenivasulu/malkari-orderflow/releases) · [API](docs/API.md)
+[**Open the lab**](https://malkarisreenivasulu.github.io/malkari-orderflow/) · [**Usage guide**](https://malkarisreenivasulu.github.io/malkari-orderflow/usage.html) · [**Developer guide**](https://malkarisreenivasulu.github.io/malkari-orderflow/guide.html) · [**Download**](https://github.com/malkarisreenivasulu/malkari-orderflow/releases) · [API](docs/API.md)
 
 ![Actual footprint workspace with synthetic data](demo/shots/footprint.png)
 </div>
@@ -36,6 +36,10 @@ This is a **v0.1 research preview**, not a claim of superiority or feature parit
 | Developer SDK | ESM/CommonJS/browser bundles and TypeScript declarations, no runtime dependencies |
 
 All footprints and flags can be checked against the numeric microscope and input events. Unknown aggressors remain unknown. Zero opposite volume does not produce an invented finite ratio, and adjacent unknown volume suppresses that diagonal comparison.
+
+## Learn how to use the charts
+
+Start with the [practical usage guide](docs/USAGE_GUIDE.md) ([browser version](https://malkarisreenivasulu.github.io/malkari-orderflow/usage.html)). It explains why each view matters, walks through the sample recordings, and covers footprints, diagonal/stacked imbalances, profiles, CVD, controls, data checks and common mistakes.
 
 ## Explore locally
 

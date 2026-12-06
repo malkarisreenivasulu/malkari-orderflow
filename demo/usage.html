@@ -1,0 +1,966 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Malkari Orderflow — Practical usage guide</title>
+    <meta
+      name="description"
+      content="Learn how to read footprints, liquidity heatmaps, volume profiles and CVD. Practical walkthroughs, sample exercises, controls and interpretation limits."
+    />
+    <link rel="icon" href="mark.svg" />
+    <link rel="stylesheet" href="style.css?v=0.1.0" />
+    <style>
+      .usage-page {
+        max-width: 1240px;
+        margin: auto;
+        padding: 38px 28px 25px;
+      }
+      .usage-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 24px;
+        margin-bottom: 48px;
+      }
+      .usage-header nav {
+        display: flex;
+        gap: 22px;
+        font-size: 14px;
+      }
+      .usage-page .brand {
+        gap: 12px;
+      }
+      .usage-hero {
+        max-width: 830px;
+      }
+      .usage-hero h1 {
+        font-size: 48px;
+        line-height: 1.12;
+        letter-spacing: -1.6px;
+        margin: 18px 0;
+      }
+      .usage-hero > p {
+        font-size: 18px;
+        line-height: 1.8;
+        color: var(--muted);
+      }
+      .usage-hero .actions {
+        display: flex;
+        gap: 20px;
+        align-items: center;
+        margin: 25px 0;
+        font-size: 14px;
+      }
+      .usage-hero .actions > a:first-child {
+        background: var(--accent);
+        color: #171b30;
+        padding: 12px 17px;
+        border-radius: 6px;
+        font-weight: 650;
+      }
+      .usage-layout {
+        display: grid;
+        grid-template-columns: 220px minmax(0, 1fr);
+        gap: 44px;
+        margin-top: 38px;
+      }
+      .usage-toc {
+        position: sticky;
+        top: 25px;
+        align-self: start;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        padding: 18px;
+        background: var(--surface);
+      }
+      .usage-toc > strong {
+        display: block;
+        font-size: 13px;
+        margin-bottom: 14px;
+      }
+      .usage-toc a {
+        display: block;
+        font-size: 13px;
+        line-height: 1.6;
+        color: var(--muted);
+        margin: 11px 0;
+      }
+      .usage-toc a:hover {
+        color: var(--accent);
+      }
+      .usage-content {
+        min-width: 0;
+      }
+      .usage-content section {
+        padding: 26px 0;
+        border-top: 1px solid var(--line);
+        scroll-margin-top: 22px;
+      }
+      .usage-content h2 {
+        font-size: 26px;
+        line-height: 1.3;
+        letter-spacing: -0.7px;
+        margin-bottom: 18px;
+      }
+      .usage-content p,
+      .usage-content li {
+        font-size: 16px;
+        line-height: 1.85;
+        color: var(--muted);
+      }
+      .usage-content p {
+        margin-bottom: 18px;
+      }
+      .usage-content strong {
+        color: var(--text);
+        font-weight: 600;
+      }
+      .usage-content ul,
+      .usage-content ol {
+        padding-left: 24px;
+        margin: 18px 0;
+      }
+      .usage-content li {
+        padding-left: 4px;
+        margin-bottom: 13px;
+      }
+      .table-scroll {
+        overflow: auto;
+        border: 1px solid var(--line);
+        border-radius: 7px;
+        margin: 22px 0;
+      }
+      .usage-content table {
+        width: 100%;
+        border-collapse: collapse;
+        min-width: 570px;
+        text-align: left;
+      }
+      .usage-content th {
+        background: var(--raised);
+        font-size: 13px;
+        font-weight: 550;
+        color: var(--text);
+        padding: 14px;
+        line-height: 1.6;
+      }
+      .usage-content td {
+        font-size: 14px;
+        line-height: 1.8;
+        color: var(--muted);
+        padding: 14px;
+        border-top: 1px solid var(--line);
+        vertical-align: top;
+      }
+      .usage-content td:first-child {
+        color: var(--text);
+        width: 25%;
+      }
+      .guide-image {
+        margin: 0 0 30px;
+      }
+      .guide-image img {
+        display: block;
+        max-width: 100%;
+        height: auto;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+      }
+      .guide-image figcaption {
+        font-size: 12px;
+        line-height: 1.8;
+        color: var(--muted);
+        margin-top: 10px;
+      }
+      .usage-page footer {
+        border-top: 1px solid var(--line);
+        padding-top: 23px;
+        margin-top: 30px;
+      }
+      .usage-page .eyebrow {
+        font-size: 11px;
+      }
+      @media (max-width: 900px) {
+        .usage-layout {
+          grid-template-columns: minmax(0, 1fr);
+          gap: 25px;
+        }
+        .usage-toc {
+          position: static;
+          display: flex;
+          flex-wrap: wrap;
+          gap: 8px 18px;
+        }
+        .usage-toc > strong {
+          width: 100%;
+          margin-bottom: 2px;
+        }
+        .usage-toc a {
+          margin: 2px 0;
+          font-size: 13px;
+        }
+        .usage-header .brand strong {
+          display: none;
+        }
+      }
+      @media (max-width: 600px) {
+        .usage-page {
+          padding: 25px 18px;
+        }
+        .usage-header {
+          gap: 15px;
+          align-items: flex-start;
+          margin-bottom: 35px;
+        }
+        .usage-header .brand {
+          font-size: 23px;
+        }
+        .usage-header nav {
+          font-size: 13px;
+          gap: 9px;
+          flex-direction: column;
+          text-align: right;
+        }
+        .usage-hero h1 {
+          font-size: 36px !important;
+          margin: 15px 0;
+        }
+        .usage-hero > p {
+          font-size: 16px;
+        }
+        .usage-hero .actions {
+          gap: 14px;
+          flex-wrap: wrap;
+        }
+        .usage-content h2 {
+          font-size: 24px;
+        }
+        .usage-content p,
+        .usage-content li {
+          font-size: 16px;
+        }
+        .usage-content td {
+          font-size: 14px;
+        }
+        .usage-layout {
+          margin-top: 25px;
+        }
+        .usage-content section {
+          padding: 24px 0;
+        }
+      }
+      @media print {
+        .usage-page {
+          max-width: none;
+          padding: 0;
+        }
+        .usage-header nav,
+        .usage-toc,
+        .usage-hero .actions {
+          display: none;
+        }
+        .usage-layout {
+          display: block;
+        }
+        .usage-page {
+          --text: #152238;
+          --muted: #384559;
+          --line: #ced6e2;
+          --surface: #fff;
+          --raised: #eef1f6;
+        }
+        body {
+          background: #fff;
+          color: #152238;
+        }
+        .usage-content section {
+          break-inside: auto;
+        }
+        .table-scroll {
+          overflow: visible;
+        }
+        a {
+          color: #263d76;
+        }
+        .guide-image {
+          display: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="usage-page">
+      <header class="usage-header">
+        <a href="index.html" class="brand"
+          ><img src="mark.svg" width="36" height="36" alt="" />malkari<strong
+            >ORDERFLOW</strong
+          ></a
+        >
+        <nav aria-label="Documentation">
+          <a href="index.html">Open the lab</a
+          ><a href="guide.html">Developer guide</a
+          ><a
+            href="https://github.com/malkarisreenivasulu/malkari-orderflow/blob/main/docs/USAGE_GUIDE.md"
+            >Read on GitHub</a
+          >
+        </nav>
+      </header>
+      <div class="usage-hero">
+        <span class="eyebrow">PRACTICAL USAGE GUIDE</span>
+        <h1>Understand the view.<br />Inspect the evidence.</h1>
+        <p>
+          What each chart shows, why it matters, and how to review a recording
+          one step at a time.
+        </p>
+        <div class="actions">
+          <a href="index.html">Open order-flow lab</a
+          ><a href="#your-first-five-minutes">Start the walkthrough</a>
+        </div>
+      </div>
+      <div class="usage-layout">
+        <nav class="usage-toc" aria-label="On this page">
+          <strong>ON THIS PAGE</strong
+          ><a href="#why-use-order-flow-charts">Why use order-flow charts?</a
+          ><a href="#your-first-five-minutes">Your first five minutes</a
+          ><a href="#read-a-footprint-cell">Read a footprint cell</a
+          ><a href="#understand-diagonal-and-stacked-imbalances"
+            >Understand diagonal and stacked imbalances</a
+          ><a href="#read-the-heatmap-and-depth-ladder"
+            >Read the heatmap and depth ladder</a
+          ><a href="#use-profiles-poc-and-value-area"
+            >Use profiles, POC and value area</a
+          ><a href="#use-cvd-vwap-and-ema-as-context"
+            >Use CVD, VWAP and EMA as context</a
+          ><a href="#a-repeatable-review-workflow"
+            >A repeatable review workflow</a
+          ><a href="#three-guided-sample-exercises"
+            >Three guided sample exercises</a
+          ><a href="#controls-and-sensible-starting-choices"
+            >Controls and sensible starting choices</a
+          ><a href="#imports-saving-and-mobile-use"
+            >Imports, saving and mobile use</a
+          ><a href="#common-mistakes-and-troubleshooting"
+            >Common mistakes and troubleshooting</a
+          ><a href="#learn-the-conventions">Learn the conventions</a>
+        </nav>
+        <article class="usage-content">
+          <figure class="guide-image">
+            <a href="shots/footprint.png"
+              ><img
+                src="shots/footprint.png"
+                width="1700"
+                height="1400"
+                alt="Actual Malkari Orderflow footprint workspace with price-level quantities, CVD, depth ladder and Bar microscope"
+            /></a>
+            <figcaption>
+              Actual application capture with synthetic data. Open the image for
+              a larger view; chart numbers and flags can be checked in Bar
+              microscope.
+            </figcaption>
+          </figure>
+          <section id="why-use-order-flow-charts">
+            <h2>Why use order-flow charts?</h2>
+            <p>
+              Candles summarize price movement. Order-flow views add the
+              supplied trade quantities at each price and, when available,
+              displayed book liquidity. They help you ask more precise
+              questions: Where did volume concentrate? Which side initiated the
+              recorded trades? Was the displayed book current? Did the picture
+              change when you changed the analysis range?
+            </p>
+            <p>Keep three types of evidence separate:</p>
+            <div class="table-scroll">
+              <table>
+                <thead>
+                  <tr>
+                    <th scope="col">Evidence</th>
+                    <th scope="col">What it describes</th>
+                    <th scope="col">Where to inspect it</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>Displayed orders</td>
+                    <td>
+                      Quoted bid/ask quantities in a snapshot; they can change
+                      before execution
+                    </td>
+                    <td>Heatmap and depth ladder</td>
+                  </tr>
+                  <tr>
+                    <td>Recorded trades</td>
+                    <td>
+                      Executed prints and their supplied aggressor
+                      classification
+                    </td>
+                    <td>Footprint, Bar microscope and Time &amp; sales</td>
+                  </tr>
+                  <tr>
+                    <td>Aggregated context</td>
+                    <td>
+                      How observed volume and delta are distributed over a
+                      chosen range
+                    </td>
+                    <td>Range profile, POC/value area and CVD</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <p>
+              Every trade has a buyer and a seller. Positive delta means more
+              <strong>known buy-aggressor volume</strong> than known
+              sell-aggressor volume; it does not mean there were more buyers
+              than sellers, and it does not guarantee a price rise.
+            </p>
+            <p>
+              The public lab is a research preview with synthetic recordings. It
+              does not connect to an exchange or submit orders. Use it to learn
+              the controls and verify calculations before adapting your own
+              permissioned data.
+            </p>
+          </section>
+          <section id="your-first-five-minutes">
+            <h2>Your first five minutes</h2>
+            <ol>
+              <li>
+                Open the lab and select <strong>Two-sided auction</strong>.
+                Confirm the <strong>SYNTHETIC RECORDING</strong> badge. The
+                initial cursor is partway through the recording; select
+                <strong>Beginning</strong> if you want to start from the first
+                event.
+              </li>
+              <li>
+                Choose <strong>Footprint</strong>, <strong>10s</strong> bars,
+                <strong>0.50</strong> price step and
+                <strong>3:1</strong> imbalance. These are convenient settings
+                for the supplied sample, not universal market settings.
+              </li>
+              <li>
+                Pause playback. Click a bar with the
+                <strong>Inspect and pan</strong> tool selected, or select its
+                timestamp in <strong>Bar microscope</strong>. Read the sell,
+                buy, unknown and delta columns before interpreting colors.
+              </li>
+              <li>
+                Switch to <strong>Heatmap</strong> and examine the depth ladder.
+                Compare displayed quantities with executed trades; they are
+                different datasets.
+              </li>
+              <li>
+                Change the Range profile selector from
+                <strong>Observed recording</strong> to
+                <strong>Last 60 seconds</strong>. Watch POC, volume, VWAP and
+                CVD change because their calculation range changed.
+              </li>
+              <li>
+                Advance a few timestamps, write down what changed, and export a
+                workspace or PNG if useful. Reloading discards the in-memory
+                session.
+              </li>
+            </ol>
+            <p>
+              All times in this lab are <strong>UTC</strong>, including chart
+              labels and the replay clock. For the sample&#x27;s Indian-market
+              context, 03:45 UTC is 09:15 IST. Step controls process all events
+              sharing a timestamp together. The current bar can be incomplete.
+            </p>
+          </section>
+          <section id="read-a-footprint-cell">
+            <h2>Read a footprint cell</h2>
+            <p>
+              The footprint shows
+              <strong>sell-aggressor quantity on the left</strong> and
+              <strong>buy-aggressor quantity on the right</strong>, grouped by
+              price and bar. These are quantities supplied by the recording; the
+              app does not infer true aggressors from ordinary last-price
+              quotes.
+            </p>
+            <p>
+              For an illustrative cell with sell = 120, buy = 480 and unknown =
+              30:
+            </p>
+            <ul>
+              <li>Total recorded volume is 630.</li>
+              <li>Known-aggressor delta is +360: 480 minus 120.</li>
+              <li>
+                The unknown 30 remains in volume and is excluded from delta.
+              </li>
+            </ul>
+            <p>
+              Gold outlines mark that bar&#x27;s highest-volume price bin, or
+              <strong>bar POC</strong>. Grey underlines indicate unknown volume.
+              Colored edge markers identify stacked imbalance levels. A bar POC
+              can differ from the <strong>Range POC</strong> shown above the
+              chart, which aggregates the selected analysis range.
+            </p>
+            <p>
+              Use Bar microscope to inspect the underlying numeric quantities
+              and flags. Compact chart labels can abbreviate large values; the
+              current UI rounds displayed quantities to whole units, so use raw
+              recording/workspace data when reviewing fractional sizes. When
+              cells cannot fit numbers, zoom in; the density view is not missing
+              data. Grouping changes the bins themselves, not just their visual
+              size.
+            </p>
+          </section>
+          <section id="understand-diagonal-and-stacked-imbalances">
+            <h2>Understand diagonal and stacked imbalances</h2>
+            <p>
+              A buy imbalance compares buy volume at price P with sell volume at
+              the price bin immediately below it. A sell imbalance compares sell
+              volume at P with buy volume immediately above it. The comparison
+              is <strong>diagonal</strong>, not simply left-versus-right in the
+              same cell.
+            </p>
+            <p>
+              Example: buy volume of 360 at 100.50 versus sell volume of 100 at
+              100.00 meets a 3:1 threshold when the grouped price step is 0.50
+              and the buy quantity meets your minimum. It says nothing by itself
+              about the next price movement.
+            </p>
+            <p>
+              Open <strong>Settings</strong> to set minimum imbalance quantity
+              and consecutive stacked levels. A three-level stack requires
+              qualifying bins at three adjacent grouped prices in the same bar;
+              separated prices do not form a stack. Zero opposite quantity may
+              qualify under this engine&#x27;s rules, while unknown volume in
+              the opposing diagonal bin suppresses that comparison.
+            </p>
+            <p>
+              Use the scanner to locate bars, then verify them in the
+              microscope. Raising the ratio or minimum quantity can remove
+              flags. Changing price step or interval can create a different
+              grouping. More flags do not establish better trading
+              opportunities.
+            </p>
+          </section>
+          <section id="read-the-heatmap-and-depth-ladder">
+            <h2>Read the heatmap and depth ladder</h2>
+            <p>
+              The heatmap samples displayed bid and ask quantities from eligible
+              full snapshots. In this app, bid liquidity uses teal tones and ask
+              liquidity uses amber tones; stronger intensity represents larger
+              displayed quantity. Colors are not standardized across trading
+              platforms.
+            </p>
+            <p>
+              The depth ladder lists current eligible displayed quantities and
+              prices. Its middle row shows the spread. The top-five imbalance
+              summarizes quantities on the supplied best five levels per side;
+              it is separate from executed-trade delta.
+            </p>
+            <p>
+              A visible band is not a promise that those orders will remain or
+              trade. Compare the subsequent recorded prints and price behavior
+              rather than calling a band guaranteed support/resistance or
+              evidence of manipulation. Snapshots cannot reveal all intervening
+              changes, queue priority or hidden orders.
+            </p>
+            <p>
+              By default, a gap invalidates depth until the next full snapshot,
+              and a snapshot older than two seconds is unavailable. Blank or
+              unavailable depth is meaningful. Heatmap bubbles represent
+              threshold-filtered prints from the latest 100 observed tape
+              events, not an exhaustive set of historical trades. Their absence
+              farther back does not prove that no large trade occurred.
+            </p>
+          </section>
+          <section id="use-profiles-poc-and-value-area">
+            <h2>Use profiles, POC and value area</h2>
+            <p>
+              The Range profile distributes observed buy, sell and unknown
+              volume across grouped prices. <strong>POC</strong> is the
+              highest-volume bin. <strong>VAH</strong> and
+              <strong>VAL</strong> bound the app&#x27;s contiguous value area,
+              which includes at least the requested fraction of range volume;
+              the default is 70%.
+            </p>
+            <p>
+              Use it to locate where recorded activity concentrated within the
+              chosen range. It does not establish fair value or guarantee a
+              future reaction at POC, VAH or VAL. This engine&#x27;s expansion
+              and tie rules are documented; other platforms can produce
+              different boundaries.
+            </p>
+            <p>
+              Distinguish <strong>view</strong> from <strong>scope</strong>:
+              panning, zooming and changing visible bars alter the chart
+              viewport. They do not automatically restrict the profile to those
+              visible bars. Use <strong>Observed recording</strong>,
+              <strong>Last 60 seconds</strong> or
+              <strong>Last 180 seconds</strong> to change analytics scope. CVD
+              and VWAP also reset to that scope, so do not compare different
+              ranges as though they were the same session.
+            </p>
+          </section>
+          <section id="use-cvd-vwap-and-ema-as-context">
+            <h2>Use CVD, VWAP and EMA as context</h2>
+            <p>
+              <strong>CVD</strong> accumulates known buy-aggressor quantity
+              minus known sell-aggressor quantity over the analysis range. Its
+              lower-pane candles show the delta path within each bar. Unknown
+              volume does not contribute to delta. Check aggressor coverage
+              before interpreting a strong-looking reading.
+            </p>
+            <p>
+              If price and CVD move differently, record the observation and
+              check coverage, range, grouping and missing data. The disagreement
+              alone does not prove absorption or a coming reversal. Rising CVD
+              can coexist with falling prices.
+            </p>
+            <p>
+              <strong>VWAP</strong> is volume-weighted average trade price
+              within the selected range. <strong>EMA20</strong> smooths observed
+              bar closes. Use them as reference lines for the supplied
+              recording. A VWAP cross is not an automatic instruction, and this
+              range VWAP may differ from an exchange-session VWAP. EMA changes
+              with interval, observed bars and its seed convention.
+            </p>
+          </section>
+          <section id="a-repeatable-review-workflow">
+            <h2>A repeatable review workflow</h2>
+            <ol>
+              <li>
+                Check source, timestamp, aggressor coverage, unavailable depth,
+                gap notices and retained-window warnings.
+              </li>
+              <li>
+                Pick one analysis range and note its start/end before comparing
+                metrics.
+              </li>
+              <li>
+                Inspect the price structure in Candles, then switch to Footprint
+                for the same cursor.
+              </li>
+              <li>
+                Verify any highlighted price levels in Bar microscope;
+                distinguish bar POC from range POC.
+              </li>
+              <li>
+                Compare executed volume with the heatmap/ladder only where valid
+                snapshots exist.
+              </li>
+              <li>
+                Advance the recording and note which observations persist,
+                disappear or remain uncertain. Keep the active bar&#x27;s
+                partial status in mind.
+              </li>
+              <li>
+                Save your settings and evidence with an explicit workspace
+                export or chart PNG. This app has no trade submission or
+                profitability grading.
+              </li>
+            </ol>
+            <p>
+              A useful review note is specific: “In this 60-second range, known
+              buy-aggressor delta increased; coverage was 98%; the book became
+              unavailable during a gap.” It is stronger evidence than “the green
+              cells mean the market must rise.”
+            </p>
+          </section>
+          <section id="three-guided-sample-exercises">
+            <h2>Three guided sample exercises</h2>
+            <div class="table-scroll">
+              <table>
+                <thead>
+                  <tr>
+                    <th scope="col">Recording</th>
+                    <th scope="col">What to do</th>
+                    <th scope="col">What to learn</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>Two-sided auction</td>
+                    <td>
+                      Compare the same cursor under Observed recording and Last
+                      60 seconds
+                    </td>
+                    <td>How scope changes POC, profile, VWAP and CVD</td>
+                  </tr>
+                  <tr>
+                    <td>Initiative buying</td>
+                    <td>
+                      Use Footprint, 10s, 0.50, 3:1; verify scanner bars in the
+                      microscope
+                    </td>
+                    <td>
+                      How diagonal comparisons and consecutive stacks differ
+                      from ordinary bar delta
+                    </td>
+                  </tr>
+                  <tr>
+                    <td>Interrupted recording</td>
+                    <td>
+                      Seek approximately 275 seconds after the start (03:49:35
+                      UTC), then 283 seconds (03:49:43 UTC)
+                    </td>
+                    <td>
+                      Depth is unavailable during the known gap and returns with
+                      a new full snapshot
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <p>
+              The sample names describe generated scenarios. They are not market
+              forecasts or examples of a strategy proven to work.
+            </p>
+          </section>
+          <section id="controls-and-sensible-starting-choices">
+            <h2>Controls and sensible starting choices</h2>
+            <div class="table-scroll">
+              <table>
+                <thead>
+                  <tr>
+                    <th scope="col">Control</th>
+                    <th scope="col">How to use it</th>
+                    <th scope="col">Why it matters</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>Bars</td>
+                    <td>
+                      Start with 10s on the sample; compare 5s or 30s while
+                      paused
+                    </td>
+                    <td>Changes which trades are combined in a bar</td>
+                  </tr>
+                  <tr>
+                    <td>Price step</td>
+                    <td>
+                      Start at 0.50 on the sample; compare another allowed tick
+                      multiple
+                    </td>
+                    <td>Changes price bins and diagonal neighbors</td>
+                  </tr>
+                  <tr>
+                    <td>Imbalance ratio</td>
+                    <td>
+                      Start at 3:1 for the exercise; change one variable at a
+                      time
+                    </td>
+                    <td>
+                      Changes the comparison threshold, not forecast certainty
+                    </td>
+                  </tr>
+                  <tr>
+                    <td>Settings</td>
+                    <td>
+                      Review minimum quantity, stack count, visible bars and
+                      bubble threshold
+                    </td>
+                    <td>
+                      Thresholds depend on instrument units and recording
+                      activity
+                    </td>
+                  </tr>
+                  <tr>
+                    <td>Wheel / pinch</td>
+                    <td>
+                      Zoom to readable cells; drag in inspect mode to pan; Fit
+                      returns to latest bars
+                    </td>
+                    <td>
+                      Prevents interpreting density shading as exact numbers
+                    </td>
+                  </tr>
+                  <tr>
+                    <td>Drawings</td>
+                    <td>
+                      Mark a horizontal level or select two points for a trend
+                      line; undo/clear as needed
+                    </td>
+                    <td>Records your references without creating orders</td>
+                  </tr>
+                  <tr>
+                    <td>Time &amp; sales filter</td>
+                    <td>Select All or a displayed minimum quantity</td>
+                    <td>
+                      Filters only the latest 100 observed prints, not full
+                      historical volume
+                    </td>
+                  </tr>
+                  <tr>
+                    <td>Replay</td>
+                    <td>
+                      Pause, step by timestamp, scrub or change speed;
+                      Space/arrow keys work outside inputs
+                    </td>
+                    <td>
+                      Keeps all panels on one cursor; fast playback can skip
+                      visual detail between updates
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <p>
+              There is no universal “best” ratio, interval, size threshold or
+              grouping. The sample&#x27;s units and activity do not calibrate
+              another instrument. Change one setting at a time and compare the
+              underlying quantities.
+            </p>
+          </section>
+          <section id="imports-saving-and-mobile-use">
+            <h2>Imports, saving and mobile use</h2>
+            <p>
+              Use <strong>Import</strong> for a documented recording JSON or
+              exported workspace. Invalid inputs leave the prior session intact.
+              Native Jainam/XTS/Kite connections are not bundled; a developer
+              must normalize a permissioned source into the documented events.
+              Unknown sides should remain unknown.
+            </p>
+            <p>
+              <strong>Export workspace</strong> includes the full retained
+              recording, even events beyond the current replay cursor, plus
+              settings and drawings. It is not an anonymized image or a
+              future-redacted training file. Review imports and exports for
+              sensitive data before sharing. The retained event cap can remove
+              older history; inspect eviction notices instead of assuming
+              full-session coverage.
+            </p>
+            <p>
+              Workspace exports preserve a calculation snapshot. After importing
+              a saved rolling-range view, verify the selector and actual
+              analysis range before advancing or comparing: the stored range
+              start can be restored as a fixed boundary. Select your desired
+              range again if you want a fresh rolling view.
+            </p>
+            <p>
+              On phones, use the top mode buttons, portrait/landscape layouts,
+              pinch zoom and numeric microscope. In inspect mode, dragging
+              inside the canvas pans the chart rather than scrolling the page;
+              scroll from outside the canvas. Use fit/zoom when labels become
+              dense. Reloading discards in-memory drawings, imports and settings
+              unless you exported them.
+            </p>
+          </section>
+          <section id="common-mistakes-and-troubleshooting">
+            <h2>Common mistakes and troubleshooting</h2>
+            <div class="table-scroll">
+              <table>
+                <thead>
+                  <tr>
+                    <th scope="col">What you notice</th>
+                    <th scope="col">What to check</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>Footprint numbers are missing</td>
+                    <td>
+                      Zoom in or use the microscope; the density view hides text
+                      when cells cannot fit
+                    </td>
+                  </tr>
+                  <tr>
+                    <td>CVD changed after a setting change</td>
+                    <td>
+                      Confirm the same analysis range, retained history and
+                      aggressor coverage
+                    </td>
+                  </tr>
+                  <tr>
+                    <td>Profile disagrees with the visible candles</td>
+                    <td>
+                      The selected profile range can exceed the viewport; check
+                      its selector
+                    </td>
+                  </tr>
+                  <tr>
+                    <td>A different platform has different VAH/VAL</td>
+                    <td>
+                      Match feed, range, tick grouping, completeness and
+                      value-area algorithm
+                    </td>
+                  </tr>
+                  <tr>
+                    <td>No imbalance flags</td>
+                    <td>
+                      Check ratio, minimum quantity, consecutive bins and
+                      unknown opposing volume; no flag can be a correct result
+                    </td>
+                  </tr>
+                  <tr>
+                    <td>No depth or heatmap</td>
+                    <td>
+                      Check gap, stale age and full-snapshot availability; do
+                      not substitute a trade print for a missing book
+                    </td>
+                  </tr>
+                  <tr>
+                    <td>Imported quote data has no reliable footprint</td>
+                    <td>
+                      Last-price quotes alone cannot establish executed
+                      aggressor volume
+                    </td>
+                  </tr>
+                  <tr>
+                    <td>A small fractional quantity looks like zero</td>
+                    <td>
+                      Current UI quantity labels round to whole units; inspect
+                      raw events/export for fractional sizes
+                    </td>
+                  </tr>
+                  <tr>
+                    <td>The simulator looks live</td>
+                    <td>
+                      Its events are generated locally through the append API;
+                      the badge explicitly says synthetic
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+          <section id="learn-the-conventions">
+            <h2>Learn the conventions</h2>
+            <p>
+              This guide explains this application&#x27;s behavior. For exact
+              formulas, defaults and data contracts, use
+              <a
+                href="https://github.com/malkarisreenivasulu/malkari-orderflow/blob/main/docs/METHODOLOGY.md"
+                >Methodology</a
+              >,
+              <a
+                href="https://github.com/malkarisreenivasulu/malkari-orderflow/blob/main/docs/FORMAT.md"
+                >Recording/workspace format</a
+              >
+              and
+              <a
+                href="https://github.com/malkarisreenivasulu/malkari-orderflow/blob/main/docs/FEEDS.md"
+                >Feed adapter guidance</a
+              >.
+            </p>
+            <p>
+              For broader terminology,
+              <a
+                href="https://bookmap.com/knowledgebase/docs/KB-SettingUpAndOperating-HeatmapMainChart"
+                >Bookmap&#x27;s main-chart documentation</a
+              >
+              explains displayed liquidity and trade-volume views, and
+              <a
+                href="https://www.sierrachart.com/index.php?page=doc/NumbersBars.php"
+                >Sierra Chart&#x27;s Numbers Bars documentation</a
+              >
+              illustrates configurable volume-at-price comparisons. These are
+              external product references, not claims that colors, algorithms or
+              features match Malkari Orderflow.
+            </p>
+          </section>
+        </article>
+      </div>
+      <footer>
+        <span>MIT © 2026 Sreenivasulu Malkari</span>
+        <div>
+          <a href="index.html">Open the lab</a
+          ><a href="guide.html">Developer guide</a>
+        </div>
+      </footer>
+    </main>
+  </body>
+</html>
